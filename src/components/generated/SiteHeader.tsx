@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Globe, Menu, X } from "lucide-react";
 import { navigation } from "../../data/siteContent";
+import { SUPPORTED_LOCALES, useI18n, type Locale } from "../../lib/i18n";
 
 function BrandMark() {
   return (
@@ -14,10 +15,90 @@ function BrandMark() {
   );
 }
 
+function LanguageSwitcher() {
+  const { locale, setLocale, t } = useI18n();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const activeOption =
+    SUPPORTED_LOCALES.find((item) => item.code === locale) ?? SUPPORTED_LOCALES[0];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleSelect = (code: Locale) => {
+    setLocale(code);
+    setMenuOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setMenuOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={menuOpen}
+        aria-label={t("Switch language")}
+        className="flex h-9 items-center gap-1.5 rounded-control border border-vm-line px-2.5 font-mono text-[11px] text-vm-dim transition-colors duration-150 hover:border-vm-line-strong hover:text-vm-ink"
+      >
+        <Globe size={12} className="text-vm-faint" aria-hidden="true" />
+        <span>{activeOption.label}</span>
+        <ChevronDown
+          size={11}
+          strokeWidth={2.4}
+          className={`transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {menuOpen && (
+        <ul
+          role="listbox"
+          aria-label={t("Select language")}
+          className="absolute right-0 z-50 mt-1.5 min-w-[120px] rounded-panel border border-vm-line bg-vm-panel py-1 shadow-elevation-raised"
+        >
+          {SUPPORTED_LOCALES.map((option) => {
+            const selected = option.code === locale;
+            return (
+              <li key={option.code} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => handleSelect(option.code)}
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[12px] transition-colors duration-150 hover:bg-vm-raised hover:text-vm-ink ${
+                    selected ? "text-vm-signal" : "text-vm-dim"
+                  }`}
+                >
+                  <span>{option.label}</span>
+                  {selected && <Check size={12} className="shrink-0 text-vm-signal" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { t } = useI18n();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -67,24 +148,25 @@ export function SiteHeader() {
                 }`
               }
             >
-              {item.label}
+              {t(item.label)}
             </NavLink>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 md:gap-3">
+          <LanguageSwitcher />
           <Link
             to="/contact"
             className="hidden items-center gap-1.5 rounded-control bg-vm-signal px-3.5 py-2 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep md:inline-flex"
           >
-            Book a technical call
+            {t("Book a technical call")}
             <ArrowUpRight size={14} strokeWidth={2.4} />
           </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-vm-line text-vm-ink xl:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("Close menu") : t("Open menu")}
             aria-expanded={open}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -105,14 +187,14 @@ export function SiteHeader() {
                   }`
                 }
               >
-                {item.label}
+                {t(item.label)}
               </NavLink>
             ))}
             <Link
               to="/contact"
               className="mt-6 inline-flex h-12 items-center justify-center rounded-control bg-vm-signal text-[15px] font-medium text-[#0A0C0F]"
             >
-              Book a technical call
+              {t("Book a technical call")}
             </Link>
           </nav>
         </div>

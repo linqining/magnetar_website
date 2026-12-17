@@ -1,14 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { PageMeta } from "../components/common/PageMeta";
 import { Reveal } from "../components/generated/Reveal";
 import { SectionHeading } from "../components/generated/SectionHeading";
 import { getApplicationsContent } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 function FitDots({ level }: { level: 1 | 2 | 3 }) {
+  const { locale } = useI18n();
   return (
-    <span className="flex items-center gap-1" aria-label={`Fit level ${level} of 3`}>
+    <span
+      className="flex items-center gap-1"
+      aria-label={locale === "zh-CN" ? `适配度 ${level} / 3` : `Fit level ${level} of 3`}
+    >
       {[1, 2, 3].map((index) => (
         <span
           key={index}
@@ -22,17 +27,22 @@ function FitDots({ level }: { level: 1 | 2 | 3 }) {
 }
 
 export default function Applications() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getApplicationsContent>> | null>(null);
+  const { t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getApplicationsContent>> | null>(
+    null,
+  );
 
   useEffect(() => {
     let alive = true;
     getApplicationsContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   if (!data) return <div className="min-h-[70vh]" />;
 
@@ -47,17 +57,18 @@ export default function Applications() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-            Reference applications
+            {t("Reference applications")}
           </p>
           <h1
             data-font-role="page-h1"
             className="mt-4 max-w-[26ch] text-vm-ink"
           >
-            Reference programs, with what the verifier can and cannot see
+            {t("Reference programs, with what the verifier can and cannot see")}
           </h1>
           <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-            Three shapes most teams start with. Each one is checked into the repository with a
-            host harness, a guest program and a measured proof time.
+            {t(
+              "Three shapes most teams start with. Each one is checked into the repository with a host harness, a guest program and a measured proof time.",
+            )}
           </p>
         </div>
       </section>
@@ -92,7 +103,7 @@ export default function Applications() {
                   ))}
                 </div>
                 <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.14em] text-vm-faint">
-                  EXAMPLE PROJECT
+                  {t("EXAMPLE PROJECT")}
                 </p>
               </div>
             ))}
@@ -134,7 +145,7 @@ export default function Applications() {
                   <div className="flex items-center gap-2">
                     <Eye size={14} className="text-vm-verified" />
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                      Verifier sees
+                      {t("Verifier sees")}
                     </p>
                   </div>
                   <ul className="mt-4 space-y-2.5">
@@ -149,7 +160,7 @@ export default function Applications() {
                   <div className="flex items-center gap-2">
                     <EyeOff size={14} className="text-vm-faint" />
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                      Verifier does not see
+                      {t("Verifier does not see")}
                     </p>
                   </div>
                   <ul className="mt-4 space-y-2.5">
@@ -172,9 +183,11 @@ export default function Applications() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-20">
           <SectionHeading
-            eyebrow="Industry fit"
-            title="Where the shape transfers cleanly"
-            description="A judgement based on proof size, data locality and verification target — not a customer list."
+            eyebrow={t("Industry fit")}
+            title={t("Where the shape transfers cleanly")}
+            description={t(
+              "A judgement based on proof size, data locality and verification target — not a customer list.",
+            )}
           />
           <div className="mt-8 overflow-hidden rounded-panel border border-vm-line">
             {data.industryFits.map((fit) => (
@@ -192,14 +205,15 @@ export default function Applications() {
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-[62ch] font-mono text-[10px] leading-relaxed text-vm-faint">
-              All reference applications are sample programs. No customer logos, volumes or
-              savings are claimed on this page.
+              {t(
+                "All reference applications are sample programs. No customer logos, volumes or savings are claimed on this page.",
+              )}
             </p>
             <Link
               to="/developers"
               className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
             >
-              Start from a template <ArrowRight size={14} />
+              {t("Start from a template")} <ArrowRight size={14} />
             </Link>
           </div>
         </div>

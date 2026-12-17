@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { usePrefersReducedMotion } from "../../hooks/use-reduced-motion";
+import { useI18n } from "../../lib/i18n";
 
 interface VerifyStep {
   label: string;
@@ -16,6 +17,7 @@ type Line = { kind: "ok" | "reject" | "note"; text: string };
 type Phase = "idle" | "running" | "accepted" | "rejected";
 
 export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
+  const { t } = useI18n();
   const reduced = usePrefersReducedMotion();
   const [lines, setLines] = useState<Line[]>([]);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -53,8 +55,8 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
           {
             kind: rejected ? "reject" : "ok",
             text: rejected
-              ? "verdict: REJECTED — flipped bit changes the commitment digest"
-              : "verdict: ACCEPTED — proof binds the public input to the committed state",
+              ? t("verdict: REJECTED — flipped bit changes the commitment digest")
+              : t("verdict: ACCEPTED — proof binds the public input to the committed state"),
           },
         ]);
         setPhase(rejected ? "rejected" : "accepted");
@@ -69,8 +71,8 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
       all.push({
         kind: tamper ? "reject" : "ok",
         text: tamper
-          ? "verdict: REJECTED — flipped bit changes the commitment digest"
-          : "verdict: ACCEPTED — proof binds the public input to the committed state",
+          ? t("verdict: REJECTED — flipped bit changes the commitment digest")
+          : t("verdict: ACCEPTED — proof binds the public input to the committed state"),
       });
       setLines(all);
       setPhase(tamper ? "rejected" : "accepted");
@@ -89,9 +91,9 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
     <div className="overflow-hidden rounded-panel border border-vm-line bg-vm-panel">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vm-line px-4 py-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-          browser verifier · wasm · local execution
+          {t("browser verifier · wasm · local execution")}
         </span>
-        <span className="font-mono text-[10px] text-vm-faint">no network requests</span>
+        <span className="font-mono text-[10px] text-vm-faint">{t("no network requests")}</span>
       </div>
 
       <div className="border-b border-vm-line p-4 md:p-5">
@@ -103,7 +105,7 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-vm-signal px-4 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             <ShieldCheck size={15} strokeWidth={2.4} />
-            Verify sample proof
+            {t("Verify sample proof")}
           </button>
           <button
             type="button"
@@ -112,7 +114,7 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-control border border-vm-line-strong px-4 text-[13px] font-medium text-vm-ink transition-colors duration-150 hover:border-vm-rejected hover:text-vm-rejected disabled:cursor-not-allowed disabled:opacity-60"
           >
             <ShieldAlert size={15} strokeWidth={2.2} />
-            Flip one byte, verify again
+            {t("Flip one byte, verify again")}
           </button>
         </div>
       </div>
@@ -120,9 +122,9 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
       <div className="min-h-[236px] bg-vm-base px-4 py-4 md:px-5">
         {lines.length === 0 && (
           <p className="font-mono text-[12px] leading-[1.9] text-vm-faint">
-            [idle] 120-bit ZK proof loaded from the page bundle · rollup-batch sample
+            {t("[idle] 120-bit ZK proof loaded from the page bundle · rollup-batch sample")}
             <br />
-            [idle] verifier compiled to WASM · no trusted setup · runs in this tab
+            {t("[idle] verifier compiled to WASM · no trusted setup · runs in this tab")}
           </p>
         )}
         <ul className="space-y-1.5">
@@ -144,7 +146,7 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
               </span>
               <span
                 className={
-                  line.text.startsWith("verdict")
+                  line.text.startsWith("verdict") || line.text.startsWith("判定")
                     ? line.kind === "reject"
                       ? "font-bold text-vm-rejected"
                       : "font-bold text-vm-verified"
@@ -158,7 +160,8 @@ export function VerifyConsole({ steps, tamperSteps }: VerifyConsoleProps) {
         </ul>
         {phase === "running" && (
           <p className="mt-2 font-mono text-[11px] text-vm-faint">
-            [run] verifying · <span className="text-vm-signal">working</span>
+            {t("[run] verifying · ")}{" "}
+            <span className="text-vm-signal">{t("working")}</span>
           </p>
         )}
       </div>

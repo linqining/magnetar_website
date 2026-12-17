@@ -5,6 +5,7 @@ import { PageMeta } from "../components/common/PageMeta";
 import { Reveal } from "../components/generated/Reveal";
 import { SectionHeading } from "../components/generated/SectionHeading";
 import { getWhyContent } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 const money = (value: number) => {
   if (value < 10) return `$${value.toFixed(2)}`;
@@ -14,19 +15,22 @@ const money = (value: number) => {
 const hours = (value: number) => (value < 10 ? value.toFixed(2) : Math.round(value).toLocaleString("en-US"));
 
 export default function WhyMagnetar() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getWhyContent>> | null>(null);
+  const { locale, t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getWhyContent>> | null>(null);
   const [workloadId, setWorkloadId] = useState("credential");
   const [logVolume, setLogVolume] = useState(6);
 
   useEffect(() => {
     let alive = true;
     getWhyContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   const workload = useMemo(
     () => data?.tcoWorkloads.find((item) => item.id === workloadId) ?? data?.tcoWorkloads[0],
@@ -42,9 +46,13 @@ export default function WhyMagnetar() {
   const cloudCost = cloudHours * rate;
   const baselineCost = baselineHours * rate;
   const volumeLabel =
-    volume >= 1_000_000
-      ? `${(volume / 1_000_000).toFixed(logVolume >= 7 ? 0 : 1)}M proofs / month`
-      : `${Math.round(volume / 1000)}K proofs / month`;
+    locale === "zh-CN"
+      ? volume >= 1_000_000
+        ? `每月 ${(volume / 1_000_000).toFixed(logVolume >= 7 ? 0 : 1)}M 次证明`
+        : `每月 ${Math.round(volume / 1000)}K 次证明`
+      : volume >= 1_000_000
+        ? `${(volume / 1_000_000).toFixed(logVolume >= 7 ? 0 : 1)}M proofs / month`
+        : `${Math.round(volume / 1000)}K proofs / month`;
 
   return (
     <>
@@ -70,26 +78,26 @@ export default function WhyMagnetar() {
           <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-                Commercial value &amp; unit economics
+                {t("Commercial value & unit economics")}
               </p>
               <h1
                 data-font-role="page-h1"
                 className="mt-4 max-w-[22ch] text-vm-ink"
               >
-                What changes when proving moves to the endpoint
+                {t("What changes when proving moves to the endpoint")}
               </h1>
               <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-                General-purpose zkVMs ask for gigabytes of memory and seconds to minutes per
-                proof, which pushes teams into subsidising cloud prover fleets and custodying
-                raw user data. MagnetarVM turns proving into a local capability with a bounded
-                memory footprint.
+                {t(
+                  "General-purpose zkVMs ask for gigabytes of memory and seconds to minutes per proof, which pushes teams into subsidising cloud prover fleets and custodying raw user data. MagnetarVM turns proving into a local capability with a bounded memory footprint.",
+                )}
               </p>
             </div>
             <aside className="self-end border-l-2 border-vm-signal bg-vm-panel p-4 font-mono text-[11px] leading-relaxed text-vm-dim">
-              Every number on this page carries its measurement condition or calculation
-              assumption. Where another system is better, the table says so.
+              {t(
+                "Every number on this page carries its measurement condition or calculation assumption. Where another system is better, the table says so.",
+              )}
               <span className="mt-2 block text-[10px] text-vm-faint">
-                No quote, no guaranteed saving.
+                {t("No quote, no guaranteed saving.")}
               </span>
             </aside>
           </div>
@@ -135,15 +143,17 @@ export default function WhyMagnetar() {
       <section id="estimator" className="scroll-mt-24 border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-24">
           <SectionHeading
-            eyebrow="Cost model"
-            title="Put your own volume into the equation"
-            description="Pick a workload shape and a monthly proof volume. The model compares endpoint execution, cloud CPU execution on this system, and a measured CPU baseline."
+            eyebrow={t("Cost model")}
+            title={t("Put your own volume into the equation")}
+            description={t(
+              "Pick a workload shape and a monthly proof volume. The model compares endpoint execution, cloud CPU execution on this system, and a measured CPU baseline.",
+            )}
           />
 
           <div className="mt-9 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line lg:grid-cols-[1.1fr_1fr]">
             <div className="bg-vm-panel p-5 md:p-6">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                Workload
+                {t("Workload")}
               </p>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 {data.tcoWorkloads.map((item) => (
@@ -165,7 +175,7 @@ export default function WhyMagnetar() {
 
               <div className="mt-7">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13px] text-vm-dim">Monthly proof volume</span>
+                  <span className="text-[13px] text-vm-dim">{t("Monthly proof volume")}</span>
                   <strong className="font-mono text-[13px] text-vm-signal">{volumeLabel}</strong>
                 </div>
                 <input
@@ -175,7 +185,7 @@ export default function WhyMagnetar() {
                   step={0.1}
                   value={logVolume}
                   onChange={(event) => setLogVolume(Number(event.target.value))}
-                  aria-label="Monthly proof volume"
+                  aria-label={t("Monthly proof volume")}
                   className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-vm-line"
                   style={{ accentColor: "#F5B04A" }}
                 />
@@ -196,34 +206,40 @@ export default function WhyMagnetar() {
 
             <div className="bg-vm-panel p-5 md:p-6">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                Monthly server-side proving spend
+                {t("Monthly server-side proving spend")}
               </p>
               <div className="mt-4 space-y-3">
                 <div className="rounded-control border border-vm-verified/40 bg-vm-base p-4">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                    MagnetarVM · endpoint execution
+                    {t("MagnetarVM · endpoint execution")}
                   </p>
                   <p className="mt-1 font-mono text-[28px] font-bold text-vm-verified">$0</p>
                   <p className="mt-1 font-mono text-[10px] text-vm-faint">
-                    {workload.magMs} ms per proof on the user's device · device cost excluded
+                    {locale === "zh-CN"
+                      ? `用户终端单次证明 ${workload.magMs} ms · 不计入终端设备成本`
+                      : `${workload.magMs} ms per proof on the user's device · device cost excluded`}
                   </p>
                 </div>
                 <div className="rounded-control border border-vm-line p-4">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                    MagnetarVM · cloud CPU workers
+                    {t("MagnetarVM · cloud CPU workers")}
                   </p>
                   <p className="mt-1 font-mono text-[24px] text-vm-dim">{money(cloudCost)}</p>
                   <p className="mt-1 font-mono text-[10px] text-vm-faint">
-                    {hours(cloudHours)} node-hours at ${data.tcoAssumptions.rate.toFixed(2)}/hour
+                    {locale === "zh-CN"
+                      ? `${hours(cloudHours)} 节点小时，按 $${data.tcoAssumptions.rate.toFixed(2)}/小时计`
+                      : `${hours(cloudHours)} node-hours at $${data.tcoAssumptions.rate.toFixed(2)}/hour`}
                   </p>
                 </div>
                 <div className="rounded-control border border-vm-line p-4">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                    SP1 v5 · cloud CPU baseline
+                    {t("SP1 v5 · cloud CPU baseline")}
                   </p>
                   <p className="mt-1 font-mono text-[24px] text-vm-dim">{money(baselineCost)}</p>
                   <p className="mt-1 font-mono text-[10px] text-vm-faint">
-                    {hours(baselineHours)} node-hours · {workload.baselineMs.toLocaleString("en-US")} ms per proof
+                    {locale === "zh-CN"
+                      ? `${hours(baselineHours)} 节点小时 · 单次证明 ${workload.baselineMs.toLocaleString("en-US")} ms`
+                      : `${hours(baselineHours)} node-hours · ${workload.baselineMs.toLocaleString("en-US")} ms per proof`}
                   </p>
                 </div>
               </div>
@@ -239,16 +255,18 @@ export default function WhyMagnetar() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-24">
           <SectionHeading
-            eyebrow="Honest positioning"
-            title="Strengths, and the trade-offs that come with them"
-            description="Four dimensions that decide a zkVM choice. The last row is where this design pays a visible cost."
+            eyebrow={t("Honest positioning")}
+            title={t("Strengths, and the trade-offs that come with them")}
+            description={t(
+              "Four dimensions that decide a zkVM choice. The last row is where this design pays a visible cost.",
+            )}
           />
           <div className="mt-8 overflow-x-auto overflow-y-hidden rounded-panel border border-vm-line">
             <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-vm-line bg-vm-panel">
                   <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                    Dimension
+                    {t("Dimension")}
                   </th>
                   <th className="border-l border-vm-line bg-vm-base px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-vm-signal">
                     MagnetarVM · 120-bit ZK
@@ -268,7 +286,7 @@ export default function WhyMagnetar() {
                       {row.dimension}
                       {row.tradeoff && (
                         <span className="mt-1.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-vm-faint">
-                          trade-off
+                          {t("trade-off")}
                         </span>
                       )}
                     </td>
@@ -283,8 +301,9 @@ export default function WhyMagnetar() {
             </table>
           </div>
           <p className="mt-3 font-mono text-[10px] leading-relaxed text-vm-faint">
-            Comparative figures come from the same benchmark harness; dedicated-AIR results are
-            not general-purpose zkVM results.
+            {t(
+              "Comparative figures come from the same benchmark harness; dedicated-AIR results are not general-purpose zkVM results.",
+            )}
           </p>
         </div>
       </section>
@@ -292,9 +311,11 @@ export default function WhyMagnetar() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-20">
           <SectionHeading
-            eyebrow="Fit"
-            title="Where this fits, and where it does not"
-            description="Three common starting points. The right-hand column is the honest reason to pick something else."
+            eyebrow={t("Fit")}
+            title={t("Where this fits, and where it does not")}
+            description={t(
+              "Three common starting points. The right-hand column is the honest reason to pick something else.",
+            )}
           />
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line md:grid-cols-3">
             {data.fitItems.map((item) => (
@@ -324,13 +345,13 @@ export default function WhyMagnetar() {
               to="/benchmarks"
               className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
             >
-              Check the benchmark method <ArrowRight size={14} />
+              {t("Check the benchmark method")} <ArrowRight size={14} />
             </Link>
             <Link
               to="/contact"
               className="inline-flex h-11 items-center gap-2 rounded-control border border-vm-line-strong px-4 text-[13px] text-vm-ink transition-colors duration-150 hover:border-vm-signal"
             >
-              Get your workload modelled <ArrowUpRight size={14} />
+              {t("Get your workload modelled")} <ArrowUpRight size={14} />
             </Link>
           </div>
         </div>

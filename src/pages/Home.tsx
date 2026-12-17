@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { PageMeta } from "../components/common/PageMeta";
@@ -9,19 +9,23 @@ import { SectionHeading } from "../components/generated/SectionHeading";
 import { CodePanel } from "../components/generated/CodePanel";
 import { MetricBars } from "../components/generated/MetricBars";
 import { getHomeContent } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 export default function Home() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getHomeContent>> | null>(null);
+  const { t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getHomeContent>> | null>(null);
 
   useEffect(() => {
     let alive = true;
     getHomeContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   if (!data) return <div className="min-h-[70vh]" />;
 
@@ -110,7 +114,7 @@ export default function Home() {
               </div>
 
               <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                Measured on Apple M3 Pro · 12 threads · v0.1 · conditions on every figure
+                {t("Measured on Apple M3 Pro · 12 threads · v0.1 · conditions on every figure")}
               </p>
             </div>
 
@@ -142,15 +146,17 @@ export default function Home() {
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-24">
           <Reveal>
             <SectionHeading
-              eyebrow="Commercial value"
-              title="What changes when proving moves to the endpoint"
-              description="Three cost and risk structures shift at once: who pays for proving, who has to custody raw data, and where a proof can be verified."
+              eyebrow={t("Commercial value")}
+              title={t("What changes when proving moves to the endpoint")}
+              description={t(
+                "Three cost and risk structures shift at once: who pays for proving, who has to custody raw data, and where a proof can be verified.",
+              )}
             >
               <Link
                 to="/why-magnetar"
                 className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Read the full argument <ArrowRight size={14} />
+                {t("Read the full argument")} <ArrowRight size={14} />
               </Link>
             </SectionHeading>
           </Reveal>
@@ -186,9 +192,11 @@ export default function Home() {
           <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
             <div>
               <SectionHeading
-                eyebrow="Architecture"
-                title="From standard Rust to 120-bit ZK in five stages"
-                description="Each stage has a published input, output and memory contract, so the settlement layer can change without touching the guest program."
+                eyebrow={t("Architecture")}
+                title={t("From standard Rust to 120-bit ZK in five stages")}
+                description={t(
+                  "Each stage has a published input, output and memory contract, so the settlement layer can change without touching the guest program.",
+                )}
               />
               <div className="mt-7 flex flex-wrap gap-2">
                 {stages.map((stage) => (
@@ -205,7 +213,7 @@ export default function Home() {
                 to="/architecture"
                 className="mt-7 inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Open the stage-by-stage view <ArrowRight size={14} />
+                {t("Open the stage-by-stage view")} <ArrowRight size={14} />
               </Link>
             </div>
             <ProvingPipeline nodes={stages} compact />
@@ -217,8 +225,8 @@ export default function Home() {
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-24">
           <Reveal>
             <SectionHeading
-              eyebrow="Benchmarks"
-              title="One workload, measured on the same machine"
+              eyebrow={t("Benchmarks")}
+              title={t("One workload, measured on the same machine")}
               description={headWorkload.note}
             />
           </Reveal>
@@ -228,7 +236,7 @@ export default function Home() {
                 {headWorkload.label}
               </p>
               <div className="mt-5">
-                <MetricBars rows={headRows} metric={{ id: "proveMs", label: "Prove time", unit: "ms" }} />
+                <MetricBars rows={headRows} metric={{ id: "proveMs", label: t("Prove time"), unit: "ms" }} />
               </div>
             </div>
             <div className="bg-vm-panel p-6">
@@ -237,17 +245,18 @@ export default function Home() {
                 <span className="ml-1 text-[16px] text-vm-faint">×</span>
               </p>
               <p className="mt-3 text-[13px] leading-relaxed text-vm-dim">
-                Faster proving than the fastest measured SP1 v5 run for this workload, with
-                the whole trace inside 104 MiB instead of multiple GiB.
+                {t(
+                  "Faster proving than the fastest measured SP1 v5 run for this workload, with the whole trace inside 104 MiB instead of multiple GiB.",
+                )}
               </p>
               <p className="mt-3 font-mono text-[10px] leading-relaxed text-vm-faint">
-                Ratio derived from the two rows on the left; not a cross-machine claim.
+                {t("Ratio derived from the two rows on the left; not a cross-machine claim.")}
               </p>
               <Link
                 to="/benchmarks"
                 className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Full benchmark explorer <ArrowRight size={14} />
+                {t("Full benchmark explorer")} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -259,37 +268,40 @@ export default function Home() {
           <div className="grid items-center gap-8 rounded-panel border border-vm-line bg-vm-panel p-6 md:grid-cols-[1.1fr_1fr] md:p-8">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-                Client-side verification
+                {t("Client-side verification")}
               </p>
               <h2
                 data-font-role="section-h2"
                 className="mt-3 text-vm-ink"
               >
-                A 120-bit ZK proof you can check in this tab
+                {t("A 120-bit ZK proof you can check in this tab")}
               </h2>
               <p className="mt-3 max-w-[48ch] text-[14px] leading-relaxed text-vm-dim">
-                The demo loads a bundled rollup-batch proof, verifies it locally with the WASM
-                module, and rejects the same proof after a single flipped byte. Example data,
-                clearly labelled.
+                {t(
+                  "The demo loads a bundled rollup-batch proof, verifies it locally with the WASM module, and rejects the same proof after a single flipped byte. Example data, clearly labelled.",
+                )}
               </p>
               <Link
                 to="/verifier"
                 className="mt-6 inline-flex h-11 items-center gap-2 rounded-control bg-vm-signal px-4 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep"
               >
-                Verify in your browser <ArrowRight size={15} strokeWidth={2.4} />
+                {t("Verify in your browser")} <ArrowRight size={15} strokeWidth={2.4} />
               </Link>
             </div>
             <ul className="space-y-2 border border-vm-line bg-vm-base p-4 font-mono text-[11px]">
-              {["commit · Mosaic + Ligerito", "sumcheck · Twist & Shout", "zk · Libra opening", "aggregate · public input bound"].map(
-                (line) => (
-                  <li key={line} className="flex items-center gap-2 text-vm-dim">
-                    <Check size={12} className="text-vm-verified" strokeWidth={3} />
-                    {line}
-                  </li>
-                ),
-              )}
+              {[
+                "commit · Mosaic + Ligerito",
+                "sumcheck · Twist & Shout",
+                "zk · Libra opening",
+                "aggregate · public input bound",
+              ].map((line) => (
+                <li key={line} className="flex items-center gap-2 text-vm-dim">
+                  <Check size={12} className="text-vm-verified" strokeWidth={3} />
+                  {t(line)}
+                </li>
+              ))}
               <li className="flex items-center gap-2 pt-2 text-vm-rejected">
-                <span className="text-[10px]">[reject]</span> flipped byte · digest mismatch
+                <span className="text-[10px]">[reject]</span> {t("flipped byte · digest mismatch")}
               </li>
             </ul>
           </div>
@@ -300,15 +312,17 @@ export default function Home() {
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-24">
           <Reveal>
             <SectionHeading
-              eyebrow="Applications"
-              title="Reference programs, with what the verifier can and cannot see"
-              description="Three shipped examples covering the shapes most teams start with: a credential predicate, a private batch, and a bare-metal starter."
+              eyebrow={t("Applications")}
+              title={t("Reference programs, with what the verifier can and cannot see")}
+              description={t(
+                "Three shipped examples covering the shapes most teams start with: a credential predicate, a private batch, and a bare-metal starter.",
+              )}
             >
               <Link
                 to="/applications"
                 className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                All applications <ArrowRight size={14} />
+                {t("All applications")} <ArrowRight size={14} />
               </Link>
             </SectionHeading>
           </Reveal>
@@ -346,7 +360,7 @@ export default function Home() {
                   ))}
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                  EXAMPLE PROJECT
+                  {t("EXAMPLE PROJECT")}
                 </span>
               </Link>
             ))}
@@ -359,15 +373,17 @@ export default function Home() {
           <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <SectionHeading
-                eyebrow="Developer experience"
-                title="A guest program, a host prover, one CLI"
-                description="Write #![no_std] Rust, prove with 120-bit ZK from the SDK, scaffold and profile with cargo-magnetar."
+                eyebrow={t("Developer experience")}
+                title={t("A guest program, a host prover, one CLI")}
+                description={t(
+                  "Write #![no_std] Rust, prove with 120-bit ZK from the SDK, scaffold and profile with cargo-magnetar.",
+                )}
               />
               <ol className="mt-8 space-y-4">
                 {[
-                  { step: "01", title: "Install the toolchain", body: "cargo install cargo-magnetar" },
-                  { step: "02", title: "Scaffold a guest", body: "cargo magnetar new zk-credential" },
-                  { step: "03", title: "Prove and verify", body: "cargo magnetar prove --zk 120" },
+                  { step: "01", title: t("Install the toolchain"), body: "cargo install cargo-magnetar" },
+                  { step: "02", title: t("Scaffold a guest"), body: "cargo magnetar new zk-credential" },
+                  { step: "03", title: t("Prove and verify"), body: "cargo magnetar prove --zk 120" },
                 ].map((item) => (
                   <li key={item.step} className="flex gap-4 border-b border-vm-line pb-4">
                     <span className="font-mono text-[11px] text-vm-faint">{item.step}</span>
@@ -382,7 +398,7 @@ export default function Home() {
                 to="/developers"
                 className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Five-minute start and SDK docs <ArrowRight size={14} />
+                {t("Five-minute start and SDK docs")} <ArrowRight size={14} />
               </Link>
             </div>
             <CodePanel samples={codeSamples} />
@@ -395,20 +411,20 @@ export default function Home() {
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-                Delivery
+                {t("Delivery")}
               </p>
               <h2
                 data-font-role="section-h2"
                 className="mt-3 text-vm-ink"
               >
-                Phases 0–8 shipped. Cloud acceleration and outer SNARK next.
+                {t("Phases 0–8 shipped. Cloud acceleration and outer SNARK next.")}
               </h2>
             </div>
             <Link
               to="/roadmap"
               className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
             >
-              Full roadmap <ArrowRight size={14} />
+              {t("Full roadmap")} <ArrowRight size={14} />
             </Link>
           </div>
           <div className="mt-8 flex h-2 overflow-hidden rounded-[1px] bg-vm-line">
@@ -418,13 +434,13 @@ export default function Home() {
           </div>
           <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[10px] text-vm-faint">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-vm-verified" /> shipped · phases 0–8
+              <span className="h-1.5 w-1.5 bg-vm-verified" /> {t("shipped · phases 0–8")}
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-vm-signal" /> near-term · cloud AVX-512
+              <span className="h-1.5 w-1.5 bg-vm-signal" /> {t("near-term · cloud AVX-512")}
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-vm-line-strong" /> planned · GPU, outer SNARK
+              <span className="h-1.5 w-1.5 bg-vm-line-strong" /> {t("planned · GPU, outer SNARK")}
             </span>
           </div>
         </div>
@@ -438,18 +454,19 @@ export default function Home() {
                 data-font-role="section-h2"
                 className="text-vm-ink"
               >
-                Bring your workload. We will show you the cost and the trade-offs.
+                {t("Bring your workload. We will show you the cost and the trade-offs.")}
               </h2>
               <p className="mt-2 max-w-[60ch] text-[13px] leading-relaxed text-vm-dim">
-                Technical call, no deck: we run your program shape against the same benchmark
-                harness published on this site.
+                {t(
+                  "Technical call, no deck: we run your program shape against the same benchmark harness published on this site.",
+                )}
               </p>
             </div>
             <Link
               to="/contact"
               className="inline-flex h-11 shrink-0 items-center gap-2 rounded-control bg-vm-signal px-4 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep"
             >
-              Book a technical call <ArrowUpRight size={15} strokeWidth={2.4} />
+              {t("Book a technical call")} <ArrowUpRight size={15} strokeWidth={2.4} />
             </Link>
           </div>
         </div>

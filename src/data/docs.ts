@@ -1,9 +1,21 @@
+export type FigureId =
+  | "pipeline"
+  | "simd-relations"
+  | "continuation-tree"
+  | "binary-field"
+  | "mosaic"
+  | "soundness-budget"
+  | "toolchain"
+  | "settlement-paths"
+  | "verify-stages";
+
 export type DocBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "list"; items: string[] }
   | { kind: "code"; title: string; code: string }
   | { kind: "table"; head: string[]; rows: string[][] }
-  | { kind: "note"; title: string; text: string };
+  | { kind: "note"; title: string; text: string }
+  | { kind: "figure"; id: FigureId; caption: string };
 
 export interface DocSection {
   id: string;
@@ -43,6 +55,12 @@ const docPages: DocPage[] = [
             kind: "paragraph",
             text:
               "A MagnetarVM proof covers one claim: the guest program, executed on the private hint transcript, produced the committed public output. Every stage below exists to make that claim checkable without revealing the transcript.",
+          },
+          {
+            kind: "figure",
+            id: "pipeline",
+            caption:
+              "The full path: guest program, trace, two SIMD relations, auxiliary arguments, one packed commitment, and a verifier that never re-executes the program.",
           },
           {
             kind: "table",
@@ -108,6 +126,12 @@ fn main() {
               "Each executed instruction emits a 56-byte trace row. Register reads and writes are handled as permutation claims, lookups as multiset claims, and both are aggregated over a GKR bus so the commitment layer sees a small number of column polynomials instead of per-instruction constraints.",
           },
           {
+            kind: "figure",
+            id: "simd-relations",
+            caption:
+              "Both relations read the same bit-valued witness W. Packing a selection over K turns up to 128 bit constraints into a single field equation, which is why the second relation exists at all.",
+          },
+          {
             kind: "table",
             head: ["Component", "Role"],
             rows: [
@@ -140,6 +164,12 @@ fn main() {
               "The Libra layer adds zero knowledge without changing the statement being proven.",
               "Self-referential IVC folds chunks at near-constant memory, which is what keeps the 65K-cycle run inside roughly 100 MiB.",
             ],
+          },
+          {
+            kind: "figure",
+            id: "continuation-tree",
+            caption:
+              "Chunk proofs fold pairwise. The verifier itself is an RV64I program small enough to run inside the zkVM, which is what makes the recursion self-referential.",
           },
           {
             kind: "note",
@@ -232,6 +262,12 @@ fn main() -> anyhow::Result<()> {
               "The trace is a sequence of bits: opcodes, register indices, memory addresses. Committing to that trace over GF(2^128) avoids the field emulation cost that prime-field systems pay on every bit-level operation.",
           },
           {
+            kind: "figure",
+            id: "binary-field",
+            caption:
+              "Packing 128 witness bits into one field element. A word-wide selection over K replaces up to 128 individual bit constraints, which is the arithmetic saving behind the two-relation design.",
+          },
+          {
             kind: "list",
             items: [
               "Elements are 128-bit values; addition is XOR, multiplication uses carry-less reduction.",
@@ -259,6 +295,12 @@ fn main() -> anyhow::Result<()> {
             kind: "paragraph",
             text:
               "Mosaic commits to trace columns as codewords over the binary field. Ligerito produces opening arguments for the committed columns; both are designed so the verifier's work stays small in a WASM module.",
+          },
+          {
+            kind: "figure",
+            id: "mosaic",
+            caption:
+              "Four steps, one commitment: lift each component claim onto G, batch the claims with a degree-two sum-check, switch rings onto packed elements, then run a single Ligerito evaluation argument.",
           },
           {
             kind: "list",
@@ -313,6 +355,12 @@ fn main() -> anyhow::Result<()> {
             kind: "paragraph",
             text:
               "The native proof targets 120-bit soundness, accounted through the unique decoding radius of the binary-field code plus the query count in the opening argument. A verifier that rejects a valid proof is a liveness bug; a verifier that accepts an invalid proof is a soundness bug, and the tamper case on the verifier page exists to make that distinction observable.",
+          },
+          {
+            kind: "figure",
+            id: "soundness-budget",
+            caption:
+              "Where 120 bits sits next to released targets of other systems. Higher is not automatically better; what matters is which assumptions produce the number.",
           },
           {
             kind: "table",
@@ -442,6 +490,12 @@ fn main() {
               "ProofOptions controls the security target, the chunk size and whether zero knowledge is enabled. The 120-bit target is the default in generated projects and in every example on this site.",
           },
           {
+            kind: "figure",
+            id: "toolchain",
+            caption:
+              "The host flow: guest ELF plus hint transcript in, proof plus 32-byte public input out, then a verifier that needs nothing else.",
+          },
+          {
             kind: "code",
             title: "host/src/main.rs",
             code: `use magnetar_sdk::{Prover, ProofOptions};
@@ -533,6 +587,12 @@ benchmarks/results/stage_a.csv`,
             kind: "paragraph",
             text:
               "The same native proof can be checked in a browser, in a service, or settled on chain through an outer SNARK. The statement is identical; only the verifier and the trust boundary change.",
+          },
+          {
+            kind: "figure",
+            id: "settlement-paths",
+            caption:
+              "The native proof serves browser and service verification. Only the Groth16 wrapper crosses into classical cryptography, and only that branch touches a chain.",
           },
           {
             kind: "table",
@@ -646,6 +706,12 @@ if (!verdict.accepted) {
         id: "failures",
         title: "Failure modes that must stop settlement",
         blocks: [
+          {
+            kind: "figure",
+            id: "verify-stages",
+            caption:
+              "Verification is a fixed sequence. Each stage either passes or aborts the whole verdict, which is why a rejection can name the stage instead of only failing.",
+          },
           {
             kind: "list",
             items: [

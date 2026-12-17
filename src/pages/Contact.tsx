@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { PageMeta } from "../components/common/PageMeta";
 import { getContactContent } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 interface FormValues {
   name: string;
@@ -14,7 +15,10 @@ interface FormValues {
 const emptyValues: FormValues = { name: "", email: "", company: "", message: "" };
 
 export default function Contact() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getContactContent>> | null>(null);
+  const { t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getContactContent>> | null>(
+    null,
+  );
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [interests, setInterests] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
@@ -24,7 +28,7 @@ export default function Contact() {
   useEffect(() => {
     let alive = true;
     getContactContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
@@ -36,6 +40,8 @@ export default function Contact() {
     const timer = window.setTimeout(() => setCopied(false), 1800);
     return () => window.clearTimeout(timer);
   }, [copied]);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   if (!data) return <div className="min-h-[70vh]" />;
 
@@ -49,11 +55,11 @@ export default function Contact() {
 
   const validate = () => {
     const next: Partial<Record<keyof FormValues, string>> = {};
-    if (!values.name.trim()) next.name = "Enter a name so we know who to reply to.";
+    if (!values.name.trim()) next.name = t("Enter a name so we know who to reply to.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim()))
-      next.email = "Enter a work email address, for example name@company.com.";
+      next.email = t("Enter a work email address, for example name@company.com.");
     if (values.message.trim().length < 10)
-      next.message = "Add a sentence about your workload or question (10 characters minimum).";
+      next.message = t("Add a sentence about your workload or question (10 characters minimum).");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -100,17 +106,18 @@ export default function Contact() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-            Contact
+            {t("Contact")}
           </p>
           <h1
             data-font-role="page-h1"
             className="mt-4 max-w-[24ch] text-vm-ink"
           >
-            Bring a workload, leave with numbers
+            {t("Bring a workload, leave with numbers")}
           </h1>
           <p className="mt-5 max-w-[60ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-            The call is technical: proof shape, memory budget, verification target and the cost
-            model behind them. No deck, no generic demo.
+            {t(
+              "The call is technical: proof shape, memory budget, verification target and the cost model behind them. No deck, no generic demo.",
+            )}
           </p>
         </div>
       </section>
@@ -123,12 +130,12 @@ export default function Contact() {
                 <div className="rounded-panel border border-vm-line bg-vm-panel p-6">
                   <div className="flex items-center gap-2">
                     <Check size={18} className="text-vm-verified" strokeWidth={3} />
-                    <p className="text-[16px] text-vm-ink">Your request is ready to send</p>
+                    <p className="text-[16px] text-vm-ink">{t("Your request is ready to send")}</p>
                   </div>
                   <p className="mt-3 text-[13px] leading-relaxed text-vm-dim">
-                    This site is a static build: the form validates locally and does not store or
-                    transmit anything. Copy the summary below into your own mail client or share it
-                    on the call.
+                    {t(
+                      "This site is a static build: the form validates locally and does not store or transmit anything. Copy the summary below into your own mail client or share it on the call.",
+                    )}
                   </p>
                   <pre className="mt-4 max-h-64 overflow-auto rounded-control border border-vm-line bg-vm-base p-4 font-mono text-[11px] leading-relaxed text-vm-dim">
                     {summary}
@@ -140,7 +147,7 @@ export default function Contact() {
                       className="inline-flex h-10 items-center gap-2 rounded-control bg-vm-signal px-3.5 text-[12px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep"
                     >
                       {copied ? <Check size={13} strokeWidth={3} /> : <Copy size={13} />}
-                      {copied ? "Copied" : "Copy what you wrote"}
+                      {copied ? t("Copied") : t("Copy what you wrote")}
                     </button>
                     <button
                       type="button"
@@ -152,7 +159,7 @@ export default function Contact() {
                       }}
                       className="inline-flex h-10 items-center rounded-control border border-vm-line-strong px-3.5 text-[12px] text-vm-ink transition-colors duration-150 hover:border-vm-signal"
                     >
-                      Start again
+                      {t("Start again")}
                     </button>
                   </div>
                 </div>
@@ -165,13 +172,13 @@ export default function Contact() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                        Name
+                        {t("Name")}
                       </span>
                       <input
                         type="text"
                         value={values.name}
                         onChange={(event) => setValues({ ...values, name: event.target.value })}
-                        placeholder="Ada Lovelace"
+                        placeholder={t("Ada Lovelace")}
                         className={fieldClass("name")}
                         aria-invalid={Boolean(errors.name)}
                       />
@@ -181,7 +188,7 @@ export default function Contact() {
                     </label>
                     <label className="block">
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                        Work email
+                        {t("Work email")}
                       </span>
                       <input
                         type="email"
@@ -199,20 +206,20 @@ export default function Contact() {
 
                   <label className="mt-4 block">
                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                      Company or project
+                      {t("Company or project")}
                     </span>
                     <input
                       type="text"
                       value={values.company}
                       onChange={(event) => setValues({ ...values, company: event.target.value })}
-                      placeholder="Optional"
+                      placeholder={t("Optional")}
                       className={fieldClass("company")}
                     />
                   </label>
 
                   <fieldset className="mt-5">
                     <legend className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                      What are you working on
+                      {t("What are you working on")}
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {data.contactInterests.map((interest) => {
@@ -238,13 +245,15 @@ export default function Contact() {
 
                   <label className="mt-5 block">
                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                      Workload or question
+                      {t("Workload or question")}
                     </span>
                     <textarea
                       value={values.message}
                       onChange={(event) => setValues({ ...values, message: event.target.value })}
                       rows={4}
-                      placeholder="Program shape, expected monthly proof volume, where verification happens..."
+                      placeholder={t(
+                        "Program shape, expected monthly proof volume, where verification happens...",
+                      )}
                       className={`${fieldClass("message")} resize-y`}
                       aria-invalid={Boolean(errors.message)}
                     />
@@ -258,10 +267,10 @@ export default function Contact() {
                       type="submit"
                       className="inline-flex h-11 items-center gap-2 rounded-control bg-vm-signal px-4 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep"
                     >
-                      Review request <ArrowRight size={14} />
+                      {t("Review request")} <ArrowRight size={14} />
                     </button>
                     <span className="font-mono text-[10px] text-vm-faint">
-                      validated locally · nothing is sent or stored
+                      {t("validated locally · nothing is sent or stored")}
                     </span>
                   </div>
                 </form>
@@ -271,7 +280,7 @@ export default function Contact() {
             <aside className="space-y-4">
               <div className="rounded-panel border border-vm-line bg-vm-panel p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                  Good reasons to write
+                  {t("Good reasons to write")}
                 </p>
                 <ul className="mt-4 space-y-3">
                   {[
@@ -281,7 +290,7 @@ export default function Contact() {
                   ].map((item) => (
                     <li key={item} className="flex gap-2.5 text-[13px] leading-relaxed text-vm-dim">
                       <span className="mt-[7px] h-3 w-0.5 shrink-0 bg-vm-signal" />
-                      {item}
+                      {t(item)}
                     </li>
                   ))}
                 </ul>
@@ -289,7 +298,7 @@ export default function Contact() {
 
               <div className="rounded-panel border border-vm-line bg-vm-panel p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                  Other channels
+                  {t("Other channels")}
                 </p>
                 <ul className="mt-4 space-y-3">
                   {data.contactChannels.map((channel) => (
@@ -300,32 +309,32 @@ export default function Contact() {
                   ))}
                 </ul>
                 <p className="mt-4 font-mono text-[10px] leading-relaxed text-vm-faint">
-                  Addresses are not published yet. They will appear here once confirmed.
+                  {t("Addresses are not published yet. They will appear here once confirmed.")}
                 </p>
               </div>
 
               <div className="rounded-panel border border-vm-line bg-vm-panel p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                  Before the call
+                  {t("Before the call")}
                 </p>
                 <div className="mt-3 space-y-2">
                   <Link
                     to="/benchmarks"
                     className="flex items-center justify-between text-[12px] text-vm-dim transition-colors duration-150 hover:text-vm-ink"
                   >
-                    Benchmark method <ArrowRight size={13} />
+                    {t("Benchmark method")} <ArrowRight size={13} />
                   </Link>
                   <Link
                     to="/why-magnetar#estimator"
                     className="flex items-center justify-between text-[12px] text-vm-dim transition-colors duration-150 hover:text-vm-ink"
                   >
-                    Cost model <ArrowRight size={13} />
+                    {t("Cost model")} <ArrowRight size={13} />
                   </Link>
                   <Link
                     to="/developers"
                     className="flex items-center justify-between text-[12px] text-vm-dim transition-colors duration-150 hover:text-vm-ink"
                   >
-                    Integration docs <ArrowRight size={13} />
+                    {t("Integration docs")} <ArrowRight size={13} />
                   </Link>
                 </div>
               </div>

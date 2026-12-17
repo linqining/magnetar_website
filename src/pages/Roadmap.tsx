@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { PageMeta } from "../components/common/PageMeta";
 import { SectionHeading } from "../components/generated/SectionHeading";
 import { getRoadmapContent, type RoadmapPhase } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 const statusLabel: Record<RoadmapPhase["status"], string> = {
   shipped: "Shipped",
@@ -24,18 +25,23 @@ const edgeStyle: Record<RoadmapPhase["status"], string> = {
 };
 
 export default function Roadmap() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getRoadmapContent>> | null>(null);
+  const { t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getRoadmapContent>> | null>(
+    null,
+  );
   const [filter, setFilter] = useState<"all" | RoadmapPhase["status"]>("all");
 
   useEffect(() => {
     let alive = true;
     getRoadmapContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   if (!data) return <div className="min-h-[70vh]" />;
 
@@ -54,17 +60,18 @@ export default function Roadmap() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-            Execution &amp; delivery
+            {t("Execution & delivery")}
           </p>
           <h1
             data-font-role="page-h1"
             className="mt-4 max-w-[24ch] text-vm-ink"
           >
-            What is shipped, and what comes next
+            {t("What is shipped, and what comes next")}
           </h1>
           <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-            Core phases, SDK, CLI, the browser WASM verifier and the EVM bridge are in mainline.
-            Remaining work is acceleration and on-chain tooling, not missing foundations.
+            {t(
+              "Core phases, SDK, CLI, the browser WASM verifier and the EVM bridge are in mainline. Remaining work is acceleration and on-chain tooling, not missing foundations.",
+            )}
           </p>
         </div>
       </section>
@@ -73,10 +80,10 @@ export default function Roadmap() {
         <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-6 md:py-16">
           <div className="flex flex-wrap gap-1.5">
             {[
-              { id: "all" as const, label: "All phases" },
-              { id: "shipped" as const, label: "Shipped" },
-              { id: "near" as const, label: "Near-term" },
-              { id: "long" as const, label: "Planned" },
+              { id: "all" as const, label: t("All phases") },
+              { id: "shipped" as const, label: t("Shipped") },
+              { id: "near" as const, label: t("Near-term") },
+              { id: "long" as const, label: t("Planned") },
             ].map((item) => (
               <button
                 key={item.id}
@@ -107,7 +114,7 @@ export default function Roadmap() {
                   <span
                     className={`rounded-chip border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${statusStyle[phase.status]}`}
                   >
-                    {statusLabel[phase.status]}
+                    {t(statusLabel[phase.status])}
                   </span>
                 </div>
                 <h2 className="mt-2.5 text-[14px] leading-snug text-vm-ink">{phase.title}</h2>
@@ -121,14 +128,16 @@ export default function Roadmap() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-20">
           <SectionHeading
-            eyebrow="Scope"
-            title="Shipped now, versus planned"
-            description="No phase is listed as shipped unless the code, the tests and the published benchmark rows exist together."
+            eyebrow={t("Scope")}
+            title={t("Shipped now, versus planned")}
+            description={t(
+              "No phase is listed as shipped unless the code, the tests and the published benchmark rows exist together.",
+            )}
           />
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line md:grid-cols-2">
             <div className="bg-vm-panel p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-verified">
-                Shipped now
+                {t("Shipped now")}
               </p>
               <ul className="mt-4 space-y-2.5">
                 {shipped.map((phase) => (
@@ -141,7 +150,7 @@ export default function Roadmap() {
             </div>
             <div className="bg-vm-panel p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-signal">
-                Planned
+                {t("Planned")}
               </p>
               <ul className="mt-4 space-y-2.5">
                 {planned.map((phase) => (
@@ -156,9 +165,9 @@ export default function Roadmap() {
 
           <div className="mt-6 rounded-panel border border-vm-line bg-vm-panel p-4">
             <p className="font-mono text-[10px] leading-relaxed text-vm-faint">
-              Status definitions — Shipped: merged in mainline with reproducing benchmark rows.
-              Near-term: implementation in progress, target inside the current cycle. Planned: design
-              agreed, no committed date. Anything else is not on this page.
+              {t(
+                "Status definitions — Shipped: merged in mainline with reproducing benchmark rows. Near-term: implementation in progress, target inside the current cycle. Planned: design agreed, no committed date. Anything else is not on this page.",
+              )}
             </p>
           </div>
 
@@ -167,13 +176,13 @@ export default function Roadmap() {
               to="/benchmarks"
               className="inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
             >
-              Check the shipped numbers
+              {t("Check the shipped numbers")}
             </Link>
             <Link
               to="/contact"
               className="inline-flex h-11 items-center gap-2 rounded-control border border-vm-line-strong px-4 text-[13px] text-vm-ink transition-colors duration-150 hover:border-vm-signal"
             >
-              Follow delivery progress <ArrowUpRight size={14} />
+              {t("Follow delivery progress")} <ArrowUpRight size={14} />
             </Link>
           </div>
         </div>

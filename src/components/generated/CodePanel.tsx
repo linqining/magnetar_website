@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { CodeSample } from "../../data/siteContent";
+import { useI18n } from "../../lib/i18n";
 
 interface CodePanelProps {
   samples: CodeSample[];
 }
 
 export function CodePanel({ samples }: CodePanelProps) {
+  const { t } = useI18n();
   const [activeId, setActiveId] = useState(samples[0]?.id ?? "");
   const [copied, setCopied] = useState(false);
   const active = samples.find((sample) => sample.id === activeId) ?? samples[0];
@@ -60,11 +62,11 @@ export function CodePanel({ samples }: CodePanelProps) {
           >
             {copied ? (
               <>
-                <Check size={11} className="text-vm-verified" /> copied
+                <Check size={11} className="text-vm-verified" /> {t("copied")}
               </>
             ) : (
               <>
-                <Copy size={11} /> copy
+                <Copy size={11} /> {t("copy")}
               </>
             )}
           </button>

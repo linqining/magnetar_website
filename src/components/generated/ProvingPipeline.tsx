@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { usePrefersReducedMotion } from "../../hooks/use-reduced-motion";
 import type { Stage } from "../../data/siteContent";
+import { useI18n } from "../../lib/i18n";
 
 interface ProvingPipelineProps {
   nodes: Pick<Stage, "id" | "index" | "name" | "meta">[];
@@ -9,6 +10,7 @@ interface ProvingPipelineProps {
 }
 
 export function ProvingPipeline({ nodes, compact = false }: ProvingPipelineProps) {
+  const { t } = useI18n();
   const reduced = usePrefersReducedMotion();
   const [completed, setCompleted] = useState(0);
 
@@ -39,10 +41,10 @@ export function ProvingPipeline({ nodes, compact = false }: ProvingPipelineProps
     >
       <div className="flex items-center justify-between gap-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-          Proving pipeline
+          {t("Proving pipeline")}
         </span>
         <span className="rounded-chip border border-vm-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-vm-faint">
-          EXAMPLE
+          {t("EXAMPLE")}
         </span>
       </div>
 
@@ -97,9 +99,9 @@ export function ProvingPipeline({ nodes, compact = false }: ProvingPipelineProps
       </ol>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-vm-line pt-3 font-mono text-[10px] text-vm-faint">
-        <span>trace 6,360 cycles · proof 640 KiB</span>
+        <span>{t("trace 6,360 cycles · proof 640 KiB")}</span>
         <span className={accepted ? "text-vm-verified" : "text-vm-signal"}>
-          {accepted ? "verify · accepted" : "proving · in progress"}
+          {accepted ? t("verify · accepted") : t("proving · in progress")}
         </span>
       </div>
     </div>

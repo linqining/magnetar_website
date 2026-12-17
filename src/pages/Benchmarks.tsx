@@ -5,12 +5,16 @@ import { PageMeta } from "../components/common/PageMeta";
 import { MetricBars } from "../components/generated/MetricBars";
 import { SectionHeading } from "../components/generated/SectionHeading";
 import { getBenchmarkContent } from "../data/siteContent";
+import { useI18n } from "../lib/i18n";
 
 const format = (value: number) =>
   value >= 1000 ? value.toLocaleString("en-US") : Number.isInteger(value) ? String(value) : value.toFixed(1);
 
 export default function Benchmarks() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getBenchmarkContent>> | null>(null);
+  const { locale, t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getBenchmarkContent>> | null>(
+    null,
+  );
   const [suite, setSuite] = useState<"zkvm" | "commitment">("zkvm");
   const [workloadId, setWorkloadId] = useState("65k");
   const [metricId, setMetricId] = useState<"proveMs" | "rssMiB" | "verifyMs" | "proofKiB">("proveMs");
@@ -18,12 +22,14 @@ export default function Benchmarks() {
   useEffect(() => {
     let alive = true;
     getBenchmarkContent().then((content) => {
-      if (alive) setData(content);
+      if (alive) setRawData(content);
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
 
   const workloads = useMemo(() => {
     if (!data) return [];
@@ -50,17 +56,18 @@ export default function Benchmarks() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-            Reproducible benchmarks
+            {t("Reproducible benchmarks")}
           </p>
           <h1
             data-font-role="page-h1"
             className="mt-4 max-w-[26ch] text-vm-ink"
           >
-            Reproducible numbers, with the machine and method attached
+            {t("Reproducible numbers, with the machine and method attached")}
           </h1>
           <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-            Switch suite, workload and metric. Tables include the systems where another design is
-            faster or smaller, and extrapolated rows are labelled as scaled rather than measured.
+            {t(
+              "Switch suite, workload and metric. Tables include the systems where another design is faster or smaller, and extrapolated rows are labelled as scaled rather than measured.",
+            )}
           </p>
 
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line sm:grid-cols-2 lg:grid-cols-4">
@@ -84,8 +91,8 @@ export default function Benchmarks() {
             <div className="flex flex-col gap-3 border-b border-vm-line p-4 md:flex-row md:items-center md:justify-between">
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { id: "zkvm" as const, label: "Stage B · zkVM vs SP1 & RISC Zero" },
-                  { id: "commitment" as const, label: "Stage A · commitment vs Stwo" },
+                  { id: "zkvm" as const, label: t("Stage B · zkVM vs SP1 & RISC Zero") },
+                  { id: "commitment" as const, label: t("Stage A · commitment vs Stwo") },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -105,7 +112,7 @@ export default function Benchmarks() {
                   </button>
                 ))}
               </div>
-              <span className="font-mono text-[10px] text-vm-faint">data: v0.1 export</span>
+              <span className="font-mono text-[10px] text-vm-faint">{t("data: v0.1 export")}</span>
             </div>
 
             <div className="flex flex-wrap gap-1.5 border-b border-vm-line px-4 py-3">
@@ -158,7 +165,7 @@ export default function Benchmarks() {
                 <thead>
                   <tr className="border-b border-vm-line">
                     <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-vm-faint">
-                      System
+                      {t("System")}
                     </th>
                     {data.benchmarkMetrics.map((item) => (
                       <th
@@ -200,18 +207,18 @@ export default function Benchmarks() {
 
             <div className="bg-vm-panel p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                Reading this view
+                {t("Reading this view")}
               </p>
               <p className="mt-3 font-mono text-[28px] font-bold leading-none text-vm-signal">
                 {ratio >= 1 ? `${ratio.toFixed(1)}×` : `${(ratio * 100).toFixed(0)}%`}
               </p>
               <p className="mt-2 text-[12px] leading-relaxed text-vm-dim">
-                {primary.system} at {format(primary[metric.id])} {metric.unit} against{" "}
-                {baseline.system} at {format(baseline[metric.id])} {metric.unit}. Same workload,
-                same machine, same measurement method.
+                {locale === "zh-CN"
+                  ? `${primary.system} 为 ${format(primary[metric.id])} ${metric.unit}，对比 ${baseline.system} 的 ${format(baseline[metric.id])} ${metric.unit}。同工作负载、同机器、同测量方法。`
+                  : `${primary.system} at ${format(primary[metric.id])} ${metric.unit} against ${baseline.system} at ${format(baseline[metric.id])} ${metric.unit}. Same workload, same machine, same measurement method.`}
               </p>
               <p className="mt-3 font-mono text-[10px] leading-relaxed text-vm-faint">
-                A ratio below 1 means this system is not the better choice for this dimension.
+                {t("A ratio below 1 means this system is not the better choice for this dimension.")}
               </p>
             </div>
           </div>
@@ -221,29 +228,35 @@ export default function Benchmarks() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-16">
           <SectionHeading
-            eyebrow="Trade-offs"
-            title="Where this design pays a visible cost"
-            description="Two entries are deliberately not strengths. They are listed so the comparison is usable."
+            eyebrow={t("Trade-offs")}
+            title={t("Where this design pays a visible cost")}
+            description={t(
+              "Two entries are deliberately not strengths. They are listed so the comparison is usable.",
+            )}
           />
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line md:grid-cols-2">
             <div className="border-l-2 border-vm-signal bg-vm-panel p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-signal">
-                Not our strength
+                {t("Not our strength")}
               </p>
-              <h3 className="mt-2 text-[16px] text-vm-ink">Native proof size is larger</h3>
+              <h3 className="mt-2 text-[16px] text-vm-ink">{t("Native proof size is larger")}</h3>
               <p className="mt-2 text-[13px] leading-relaxed text-vm-dim">
-                476–601 KiB native proofs are convenient for Web2, DA and WASM verification, but
-                they are not competitive for calldata-heavy L1 posting without a wrapper.
+                {t(
+                  "476–601 KiB native proofs are convenient for Web2, DA and WASM verification, but they are not competitive for calldata-heavy L1 posting without a wrapper.",
+                )}
               </p>
             </div>
             <div className="border-l-2 border-vm-line-strong bg-vm-panel p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-faint">
-                Known constraint
+                {t("Known constraint")}
               </p>
-              <h3 className="mt-2 text-[16px] text-vm-ink">L1 settlement needs the outer SNARK</h3>
+              <h3 className="mt-2 text-[16px] text-vm-ink">
+                {t("L1 settlement needs the outer SNARK")}
+              </h3>
               <p className="mt-2 text-[13px] leading-relaxed text-vm-dim">
-                On-chain verification goes through a BN254 Groth16 wrapper and MagnetarVerifier.sol.
-                That wrapper is classical cryptography and belongs to the settlement layer.
+                {t(
+                  "On-chain verification goes through a BN254 Groth16 wrapper and MagnetarVerifier.sol. That wrapper is classical cryptography and belongs to the settlement layer.",
+                )}
               </p>
             </div>
           </div>
@@ -255,23 +268,24 @@ export default function Benchmarks() {
           <div className="grid gap-8 rounded-panel border border-vm-line bg-vm-panel p-6 md:grid-cols-[1.1fr_1fr] md:p-8">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-                Reproduce
+                {t("Reproduce")}
               </p>
               <h2
                 data-font-role="section-h2"
                 className="mt-3 text-vm-ink"
               >
-                The harness is part of the repository
+                {t("The harness is part of the repository")}
               </h2>
               <p className="mt-3 max-w-[52ch] text-[13px] leading-relaxed text-vm-dim">
-                Suites run each system in an isolated subprocess and record timing plus peak RSS
-                per repetition. Results are exported as CSV so the tables here stay traceable.
+                {t(
+                  "Suites run each system in an isolated subprocess and record timing plus peak RSS per repetition. Results are exported as CSV so the tables here stay traceable.",
+                )}
               </p>
               <Link
                 to="/docs/sdk"
                 className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Read the method in the docs <ArrowRight size={14} />
+                {t("Read the method in the docs")} <ArrowRight size={14} />
               </Link>
             </div>
             <pre className="overflow-x-auto overflow-y-hidden rounded-control border border-vm-line bg-vm-base p-4 font-mono text-[11px] leading-[1.8] text-vm-dim">

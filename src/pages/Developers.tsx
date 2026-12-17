@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, Terminal } from "lucide-react";
 import { PageMeta } from "../components/common/PageMeta";
@@ -6,23 +6,30 @@ import { CodePanel } from "../components/generated/CodePanel";
 import { SectionHeading } from "../components/generated/SectionHeading";
 import { getDevelopersContent } from "../data/siteContent";
 import { getDocsIndex, type DocSummary } from "../data/docs";
+import { useI18n } from "../lib/i18n";
 
 export default function Developers() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getDevelopersContent>> | null>(null);
-  const [docs, setDocs] = useState<DocSummary[]>([]);
+  const { t, localize } = useI18n();
+  const [rawData, setRawData] = useState<Awaited<ReturnType<typeof getDevelopersContent>> | null>(
+    null,
+  );
+  const [rawDocs, setRawDocs] = useState<DocSummary[]>([]);
 
   useEffect(() => {
     let alive = true;
     Promise.all([getDevelopersContent(), getDocsIndex()]).then(([content, docItems]) => {
       if (alive) {
-        setData(content);
-        setDocs(docItems);
+        setRawData(content);
+        setRawDocs(docItems);
       }
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const data = useMemo(() => (rawData ? localize(rawData) : null), [rawData, localize]);
+  const docs = useMemo(() => localize(rawDocs), [rawDocs, localize]);
 
   if (!data) return <div className="min-h-[70vh]" />;
 
@@ -37,30 +44,31 @@ export default function Developers() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-6 md:py-20">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vm-faint">
-            Developer experience
+            {t("Developer experience")}
           </p>
           <h1
             data-font-role="page-h1"
             className="mt-4 max-w-[24ch] text-vm-ink"
           >
-            From install to a verified proof in five minutes
+            {t("From install to a verified proof in five minutes")}
           </h1>
           <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.7] text-vm-dim md:text-[16px]">
-            Guests are ordinary Rust. Hosts call the prover as a library. The CLI wraps both for
-            scripts, CI and reproducible benchmarks.
+            {t(
+              "Guests are ordinary Rust. Hosts call the prover as a library. The CLI wraps both for scripts, CI and reproducible benchmarks.",
+            )}
           </p>
           <div className="mt-7 flex flex-wrap gap-2">
             <Link
               to="/verifier"
               className="inline-flex h-11 items-center gap-2 rounded-control bg-vm-signal px-4 text-[13px] font-medium text-[#0A0C0F] transition-colors duration-150 hover:bg-vm-signal-deep"
             >
-              See a proof verified <ArrowRight size={14} />
+              {t("See a proof verified")} <ArrowRight size={14} />
             </Link>
             <a
               href="#docs"
               className="inline-flex h-11 items-center gap-2 rounded-control border border-vm-line-strong px-4 text-[13px] text-vm-ink transition-colors duration-150 hover:border-vm-signal"
             >
-              Jump to docs topics <ChevronDown size={14} />
+              {t("Jump to docs topics")} <ChevronDown size={14} />
             </a>
           </div>
         </div>
@@ -72,20 +80,20 @@ export default function Developers() {
             {[
               {
                 step: "01",
-                title: "Install the toolchain",
-                body: "One binary, no local proving service to run.",
+                title: t("Install the toolchain"),
+                body: t("One binary, no local proving service to run."),
                 command: "cargo install cargo-magnetar",
               },
               {
                 step: "02",
-                title: "Scaffold a guest",
-                body: "Guest, host and fixture layout generated together.",
+                title: t("Scaffold a guest"),
+                body: t("Guest, host and fixture layout generated together."),
                 command: "cargo magnetar new zk-credential",
               },
               {
                 step: "03",
-                title: "Prove and verify",
-                body: "120-bit ZK on by default in the scaffold.",
+                title: t("Prove and verify"),
+                body: t("120-bit ZK on by default in the scaffold."),
                 command: "cargo magnetar prove --zk 120",
               },
             ].map((item) => (
@@ -110,9 +118,11 @@ export default function Developers() {
       <section id="docs" className="scroll-mt-24 border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-20">
           <SectionHeading
-            eyebrow="Documentation"
-            title="Four references that answer the integration questions"
-            description="Each one is a full in-site page covering contracts, primitives, tooling and settlement with the same numbers used elsewhere."
+            eyebrow={t("Documentation")}
+            title={t("Four references that answer the integration questions")}
+            description={t(
+              "Each one is a full in-site page covering contracts, primitives, tooling and settlement with the same numbers used elsewhere.",
+            )}
           />
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line md:grid-cols-2">
             {docs.map((doc) => (
@@ -122,12 +132,12 @@ export default function Developers() {
                 className="group flex flex-col bg-vm-panel p-5 transition-colors duration-150 hover:bg-vm-raised md:p-6"
               >
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vm-signal">
-                  DOC
+                  {t("DOC")}
                 </p>
                 <h3 className="mt-2 text-[17px] text-vm-ink">{doc.title}</h3>
                 <p className="mt-2 flex-1 text-[13px] leading-relaxed text-vm-dim">{doc.summary}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 border-t border-vm-line pt-4 text-[12px] text-vm-signal">
-                  Read the document
+                  {t("Read the document")}
                   <ArrowRight
                     size={13}
                     className="transition-transform duration-150 group-hover:translate-x-0.5"
@@ -142,9 +152,11 @@ export default function Developers() {
       <section className="border-b border-vm-line">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-6 md:py-20">
           <SectionHeading
-            eyebrow="Integration checklist"
-            title="Three deployment shapes, three checklists"
-            description="Pick the shape that matches where verification happens, then verify each item before shipping."
+            eyebrow={t("Integration checklist")}
+            title={t("Three deployment shapes, three checklists")}
+            description={t(
+              "Pick the shape that matches where verification happens, then verify each item before shipping.",
+            )}
           />
           <div className="mt-8 grid gap-px overflow-hidden rounded-panel border border-vm-line bg-vm-line md:grid-cols-3">
             {data.checklistGroups.map((group) => (
@@ -171,19 +183,19 @@ export default function Developers() {
           <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vm-faint">
-                FAQ
+                {t("FAQ")}
               </p>
               <h2
                 data-font-role="section-h2"
                 className="mt-3 text-vm-ink"
               >
-                Questions that come up first
+                {t("Questions that come up first")}
               </h2>
               <Link
                 to="/contact"
                 className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-vm-signal hover:underline hover:underline-offset-4"
               >
-                Ask something else <ArrowUpRight size={14} />
+                {t("Ask something else")} <ArrowUpRight size={14} />
               </Link>
             </div>
             <div className="divide-y divide-vm-line border-y border-vm-line">
