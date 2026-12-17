@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.2",
+  "registry_version": "2026-09-font-approved-v3",
+  "language": "latin",
+  "heading_script": "latin",
+  "selection": "selected",
+  "reason": "根据字形、实际标题、角色排版和有效气质词选择字体。",
+  "heading": {
+    "kind": "custom",
+    "registry_id": "sora-variable",
+    "display_name": "Sora",
+    "family": "Sora",
+    "asset": {
+      "weight": "100 800",
+      "style": "normal",
+      "format": "truetype",
+      "url": "https://resource-assets.wanwang.xin/design-fonts/sora-variable/Sora%5Bwght%5D.ttf",
+      "sha256": "84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c",
+      "bytes": 111400
+    },
+    "default_weight": 700,
+    "application": {
+      "class_name": "wxz-font-heading",
+      "role_attribute": "data-font-role"
+    },
+    "languages": [
+      "latin"
+    ],
+    "fallback": [
+      "system-ui",
+      "-apple-system",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "usage": [
+      "hero-h1",
+      "page-h1",
+      "section-h2",
+      "brand-short-title"
+    ]
+  },
+  "body": {
+    "kind": "system",
+    "registry_id": "system",
+    "family": "system-ui",
+    "asset": null,
+    "languages": [
+      "latin"
+    ],
+    "fallback": [
+      "system-ui",
+      "-apple-system",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "usage": [
+      "body",
+      "navigation",
+      "button",
+      "form",
+      "table",
+      "caption"
+    ]
+  },
+  "typography": {
+    "category": "sans",
+    "width": "normal",
+    "weight": "auto",
+    "allowed_features": [],
+    "roles": {
+      "hero-h1": {
+        "text": "Your program. Its proof. On the device itself.",
+        "segments": [
+          "Your program. ",
+          "Its proof. ",
+          "On the device itself."
+        ],
+        "desktop_px": 64,
+        "mobile_px": 36,
+        "line_height": 1.1,
+        "letter_spacing_em": -0.02,
+        "max_lines": 3,
+        "min_last_line_ratio": 0.45,
+        "max_width": {
+          "value": 100,
+          "unit": "%"
+        }
+      },
+      "page-h1": {
+        "text": "What changes when proving moves to the endpoint",
+        "desktop_px": 48,
+        "mobile_px": 32,
+        "line_height": 1.18,
+        "letter_spacing_em": -0.015,
+        "max_lines": 2,
+        "min_last_line_ratio": 0.4,
+        "max_width": {
+          "value": 100,
+          "unit": "%"
+        }
+      },
+      "section-h2": {
+        "text": "Reproducible numbers, with the machine and method attached",
+        "desktop_px": 36,
+        "mobile_px": 26,
+        "line_height": 1.25,
+        "letter_spacing_em": -0.01,
+        "max_lines": 2,
+        "min_last_line_ratio": 0.4,
+        "max_width": {
+          "value": 100,
+          "unit": "%"
+        }
+      },
+      "brand-short-title": {
+        "text": "MagnetarVM",
+        "desktop_px": 20,
+        "mobile_px": 18,
+        "line_height": 1.2,
+        "letter_spacing_em": 0.01,
+        "max_lines": 1,
+        "min_last_line_ratio": 1,
+        "max_width": {
+          "value": 100,
+          "unit": "%"
+        }
+      }
+    },
+    "body": {
+      "size_px": 16,
+      "line_height": 1.7,
+      "letter_spacing_em": 0,
+      "max_width_ch": 65
+    }
+  },
+  "decision": {
+    "policy_version": "2026-10-typography-v3",
+    "method": "semantic",
+    "input": {
+      "mood": "precise engineered cryptographic instrumented restrained technical credible",
+      "site_type": "brand-display",
+      "content_type": "data",
+      "content_density": "medium",
+      "expression": "balanced",
+      "font_request": ""
+    },
+    "matched_mood_tokens": [
+      "precise",
+      "technical"
+    ],
+    "features": [],
+    "rejected": {
+      "source-han-serif-cn-regular": [
+        "category"
+      ],
+      "source-han-mono-sc-regular": [
+        "category",
+        "shape intent",
+        "shape_intent needs source, reference and reason",
+        "generic mood words cannot justify a strong font shape"
+      ],
+      "gensen-maru-gothic-tw-regular": [
+        "category"
+      ],
+      "resource-han-rounded-cn-regular": [
+        "category"
+      ],
+      "coda-regular": [
+        "category",
+        "shape intent",
+        "shape_intent needs source, reference and reason",
+        "generic mood words cannot justify a strong font shape"
+      ],
+      "nunito-variable": [
+        "category"
+      ],
+      "zhuque-fangsong-regular": [
+        "category"
+      ],
+      "lxgw-neo-zhi-song-regular": [
+        "category"
+      ],
+      "lora-variable": [
+        "category"
+      ],
+      "merriweather-variable": [
+        "category"
+      ],
+      "rubik-variable": [
+        "category"
+      ],
+      "libre-baskerville-variable": [
+        "category"
+      ],
+      "quicksand-variable": [
+        "category"
+      ],
+      "inter-tight-variable": [
+        "width",
+        "shape intent",
+        "shape_intent needs source, reference and reason",
+        "generic mood words cannot justify a strong font shape"
+      ],
+      "titillium-web-regular": [
+        "width",
+        "shape intent",
+        "shape_intent needs source, reference and reason",
+        "generic mood words cannot justify a strong font shape"
+      ],
+      "varela-round-regular": [
+        "category"
+      ],
+      "zilla-slab-regular": [
+        "category"
+      ],
+      "crimson-pro-variable": [
+        "category"
+      ],
+      "domine-variable": [
+        "category"
+      ],
+      "eb-garamond-variable": [
+        "category"
+      ],
+      "literata-variable": [
+        "category"
+      ],
+      "kosugi-maru-regular": [
+        "category"
+      ],
+      "zen-maru-gothic-regular": [
+        "category"
+      ],
+      "zen-old-mincho-regular": [
+        "category"
+      ]
+    },
+    "shape_evidence": null,
+    "history": [
+      {
+        "input": {
+          "mood": "precise engineered cryptographic instrumented restrained technical credible",
+          "site_type": "brand-display",
+          "content_type": "data",
+          "content_density": "medium",
+          "expression": "balanced",
+          "font_request": ""
+        },
+        "query_mood": "precise engineered cryptographic instrumented restrained technical credible",
+        "source_sha256": "cb8cee4f1595454c5d02e2c083e20d9a7de904026670cf5851f9c271312ee71e",
+        "typography_sha256": "d88641f53d233ef02d0467dcf70fda0cbbf9e32dee1d6def6cc5b8e9b8564ff5",
+        "revision_reason": "",
+        "selection": "selected",
+        "font_id": "sora-variable"
+      }
+    ]
+  }
+}

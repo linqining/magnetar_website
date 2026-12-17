@@ -1,0 +1,89 @@
+/* Generated from design.fonts.json. Regenerate instead of editing. */
+@font-face {
+  font-family: "Sora";
+  src: url("/fonts/84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+h1[data-font-role="hero-h1"] {
+  font-family: "Sora", system-ui, "-apple-system", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-synthesis: none;
+}
+h1[data-font-role="page-h1"] {
+  font-family: "Sora", system-ui, "-apple-system", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-synthesis: none;
+}
+h2[data-font-role="section-h2"] {
+  font-family: "Sora", system-ui, "-apple-system", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-synthesis: none;
+}
+:is(a,span,p,div)[data-font-role="brand-short-title"] {
+  font-family: "Sora", system-ui, "-apple-system", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-synthesis: none;
+}
+.wxz-type-hero-h1, h1[data-font-role="hero-h1"] {
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.wxz-type-page-h1, h1[data-font-role="page-h1"] {
+  font-size: 32px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.wxz-type-section-h2, h2[data-font-role="section-h2"] {
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.wxz-type-brand-short-title, :is(a,span,p,div)[data-font-role="brand-short-title"] {
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: nowrap;
+  min-inline-size: max-content;
+  flex-shrink: 0;
+}
+.wxz-type-segment {
+  display: inline-block;
+  max-width: 100%;
+}
+@media (min-width: 1024px) {
+  .wxz-type-hero-h1, h1[data-font-role="hero-h1"] { font-size: 64px; }
+  .wxz-type-page-h1, h1[data-font-role="page-h1"] { font-size: 48px; }
+  .wxz-type-section-h2, h2[data-font-role="section-h2"] { font-size: 36px; }
+  .wxz-type-brand-short-title, :is(a,span,p,div)[data-font-role="brand-short-title"] { font-size: 20px; }
+}
+body {
+  font-family: system-ui, "-apple-system", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: 0em;
+}
+.wxz-type-prose { max-width: 65ch; }
+:is(p,div).wxz-type-lead {
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
